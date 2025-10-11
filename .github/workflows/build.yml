@@ -1,0 +1,40 @@
+name: build
+on:
+  - push
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configure podman
+        run: |
+          set -euxo pipefail
+          # NB --userns=keep-id is required to be able to write into the working
+          #    directory when using the jenkins docker workflow plugin.
+          # NB compose_warning_logs prevents the warning:
+          #       >>>> Executing external compose provider "/usr/bin/podman-compose". Please refer to the documentation for details. <<<<
+          # NB these settings could also be in /etc/containers/containers.conf.
+          # see https://github.com/containers/common/blob/main/docs/containers.conf.5.md
+          install -d ~/.config/containers
+          cat >~/.config/containers/containers.conf<<'EOF'
+          [containers]
+          userns = "keep-id"
+          log_driver = "k8s-file"
+
+          [engine]
+          compose_warning_logs = false
+          compose_providers = ["/usr/local/bin/podman-compose"]
+          EOF
+      - name: Install podman compose
+        run: |
+          set -euxo pipefail
+          sudo apt-get install -y python3-dotenv
+          podman_compose_version='1.5.0'
+          podman_compose_url="https://raw.githubusercontent.com/containers/podman-compose/refs/tags/v$podman_compose_version/podman_compose.py"
+          wget -qO /tmp/podman-compose "$podman_compose_url"
+          sudo install -m 555 /tmp/podman-compose /usr/local/bin
+          rm /tmp/podman-compose
+          podman compose version
+      - name: Test
+        run: ./test.sh
