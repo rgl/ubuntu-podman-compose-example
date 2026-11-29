@@ -18,11 +18,11 @@ services:
       # NB you can see these container labels with podman inspect.
       com.example: example
   etcd:
-    # see https://etcd.io/docs/v3.6/op-guide/container/#docker
+    # see https://etcd.io/docs/v3.7/op-guide/container/#docker
     # see https://github.com/etcd-io/etcd/releases
-    # see https://github.com/etcd-io/etcd/blob/v3.6.5/Dockerfile
+    # see https://github.com/etcd-io/etcd/blob/v3.7.4/Dockerfile
     # see https://gcr.io/etcd-development/etcd
-    image: gcr.io/etcd-development/etcd:v3.6.5
+    image: gcr.io/etcd-development/etcd:v3.7.4
     command:
       - /usr/local/bin/etcd
       - --name=etcd
